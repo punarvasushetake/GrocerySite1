@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: grocerysite1-backend
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: RESEND_API
+        sync: false
+      - key: SECRET_KEY_REFRESH_TOKEN
+        sync: false
+      - key: SECRET_KEY_ACCESS_TOKEN
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_ENDPOINT_WEBHOOK_SECRET_KEY
+        sync: false

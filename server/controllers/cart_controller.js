@@ -1,4 +1,5 @@
 import CartProductModel from "../models/cartproduct_model.js";
+import ProductModel from "../models/product_model.js";
 import UserModel from "../models/user_model.js";
 
 export const addToCartItemController = async(request,response)=>{
@@ -14,6 +15,23 @@ export const addToCartItemController = async(request,response)=>{
             })
         }
 
+        const product = await ProductModel.findOne({ _id : productId, publish : true })
+        if(!product){
+            return response.status(404).json({
+                message : "This grocery item is no longer available",
+                error : true,
+                success : false
+            })
+        }
+
+        if(product.stock !== null && product.stock < 1){
+            return response.status(400).json({
+                message : `${product.name} is out of stock`,
+                error : true,
+                success : false
+            })
+        }
+
         const checkItemCart = await CartProductModel.findOne({
             userId : userId,
             productId : productId
@@ -21,7 +39,9 @@ export const addToCartItemController = async(request,response)=>{
 
         if(checkItemCart){
             return response.status(400).json({
-                message : "Item already in cart"
+                message : "Item already in cart",
+                error : true,
+                success : false
             })
         }
 
@@ -40,7 +60,7 @@ export const addToCartItemController = async(request,response)=>{
 
         return response.json({
             data : save,
-            message : "Item add successfully",
+            message : "Item added to your grocery cart",
             error : false,
             success : true
         })
@@ -85,7 +105,38 @@ export const updateCartItemQtyController = async(request,response)=>{
 
         if(!_id ||  !qty){
             return response.status(400).json({
-                message : "provide _id, qty"
+                message : "provide _id, qty",
+                error : true,
+                success : false
+            })
+        }
+
+        if(Number(qty) < 1){
+            return response.status(400).json({
+                message : "Quantity should be at least 1",
+                error : true,
+                success : false
+            })
+        }
+
+        const cartItem = await CartProductModel.findOne({
+            _id : _id,
+            userId : userId
+        }).populate('productId')
+
+        if(!cartItem){
+            return response.status(404).json({
+                message : "Cart item not found",
+                error : true,
+                success : false
+            })
+        }
+
+        if(cartItem.productId.stock !== null && cartItem.productId.stock < Number(qty)){
+            return response.status(400).json({
+                message : `${cartItem.productId.name} has only ${cartItem.productId.stock} item(s) left in stock`,
+                error : true,
+                success : false
             })
         }
 
@@ -97,7 +148,7 @@ export const updateCartItemQtyController = async(request,response)=>{
         })
 
         return response.json({
-            message : "Update cart",
+            message : "Cart updated",
             success : true,
             error : false, 
             data : updateCartitem
@@ -128,7 +179,7 @@ export const deleteCartItemQtyController = async(request,response)=>{
       const deleteCartItem  = await CartProductModel.deleteOne({_id : _id, userId : userId })
 
       return response.json({
-        message : "Item remove",
+        message : "Item removed from cart",
         error : false,
         success : true,
         data : deleteCartItem

@@ -20,6 +20,14 @@ const CheckoutPage = () => {
 
   const handleCashOnDelivery = async() => {
       try {
+          if(!cartItemsList.length){
+            toast.error("Your grocery cart is empty")
+            return
+          }
+          if(!addressList[selectAddress]?._id){
+            toast.error("Please select a delivery address")
+            return
+          }
           const response = await Axios({
             ...SummaryApi.CashOnDeliveryOrder,
             data : {
@@ -54,6 +62,14 @@ const CheckoutPage = () => {
 
   const handleOnlinePayment = async()=>{
     try {
+        if(!cartItemsList.length){
+          toast.error("Your grocery cart is empty")
+          return
+        }
+        if(!addressList[selectAddress]?._id){
+          toast.error("Please select a delivery address")
+          return
+        }
         toast.loading("Loading...")
         const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY
         const stripePromise = await loadStripe(stripePublicKey)
@@ -71,13 +87,6 @@ const CheckoutPage = () => {
         const { data : responseData } = response
 
         stripePromise.redirectToCheckout({ sessionId : responseData.id })
-        
-        if(fetchCartItem){
-          fetchCartItem()
-        }
-        if(fetchOrder){
-          fetchOrder()
-        }
     } catch (error) {
         AxiosToastError(error)
     }

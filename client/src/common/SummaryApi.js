@@ -149,6 +149,10 @@ const SummaryApi = {
         url : "/api/order/checkout",
         method : 'post'
     },
+    confirm_payment : {
+        url : "/api/order/confirm-payment",
+        method : 'post'
+    },
     getOrderItems : {
         url : '/api/order/order-list',
         method : 'get'

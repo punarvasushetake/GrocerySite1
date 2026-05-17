@@ -14,27 +14,45 @@ import productRouter from './route/product_route.js'
 import cartRouter from './route/cart_route.js'
 import addressRouter from './route/address_route.js'
 import orderRouter from './route/order_route.js'
+import { webhookStripe } from './controllers/order_controller.js'
 
-
+import dns from 'dns'
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const app = express()
+const allowedOrigins = process.env.FRONTEND_URL?.split(',').map(origin => origin.trim()).filter(Boolean) || []
+
 app.use(cors({
     credentials : true,
-    origin : process.env.FRONTEND_URL
+    origin : function(origin,callback){
+        if(!origin || allowedOrigins.includes(origin)){
+            return callback(null,true)
+        }
+
+        return callback(new Error("Not allowed by CORS"))
+    }
 }))
+app.post('/api/order/webhook',express.raw({ type : 'application/json' }),webhookStripe)
 app.use(express.json())
 app.use(cookieParser())
-app.use(morgan())
+app.use(morgan("dev"))
 app.use(helmet({
     crossOriginResourcePolicy : false
 }))
 
-const PORT = 8080 || process.env.PORT 
+const PORT = process.env.PORT || 8080
 
 app.get("/",(request,response)=>{
     ///server to client
     response.json({
         message : "Server is running " + PORT
+    })
+})
+
+app.get("/health",(request,response)=>{
+    response.json({
+        status : "ok",
+        service : "grocerysite1-backend"
     })
 })
 

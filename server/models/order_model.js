@@ -26,6 +26,15 @@ const orderSchema = new mongoose.Schema({
         type : String,
         default : ""
     },
+    order_status : {
+        type : String,
+        enum : ["PLACED","CONFIRMED","PACKING","OUT_FOR_DELIVERY","DELIVERED","CANCELLED"],
+        default : "PLACED"
+    },
+    estimated_delivery_time : {
+        type : Date,
+        default : null
+    },
     delivery_address : {
         type : mongoose.Schema.ObjectId,
         ref : 'address'

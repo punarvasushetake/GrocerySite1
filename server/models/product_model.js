@@ -21,6 +21,10 @@ const productSchema=new mongoose.Schema({
         }
 
     ],
+    unit:{
+        type:String,
+        default:""
+    },
     stock:{
         type:Number,
         default:null
@@ -37,7 +41,7 @@ const productSchema=new mongoose.Schema({
         type:String,
         default:""
     },
-    mpde_details:{
+    more_details:{
         type:Object,
         default:{}
     },

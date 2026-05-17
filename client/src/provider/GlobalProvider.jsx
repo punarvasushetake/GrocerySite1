@@ -97,11 +97,6 @@ const GlobalProvider = ({children}) => {
       setNotDiscountTotalPrice(notDiscountPrice)
   },[cartItem])
 
-    const handleLogoutOut = ()=>{
-        localStorage.clear()
-        dispatch(handleAddItemCart([]))
-    }
-
     const fetchAddress = async()=>{
       try {
         const response = await Axios({
@@ -133,10 +128,22 @@ const GlobalProvider = ({children}) => {
 
     useEffect(()=>{
       fetchCartItem()
-      handleLogoutOut()
       fetchAddress()
       fetchOrder()
     },[user])
+
+    useEffect(()=>{
+      if(!user?._id){
+        return
+      }
+
+      const refreshCustomerData = setInterval(()=>{
+        fetchCartItem()
+        fetchOrder()
+      },30000)
+
+      return ()=> clearInterval(refreshCustomerData)
+    },[user?._id])
     
     return(
         <GlobalContext.Provider value={{

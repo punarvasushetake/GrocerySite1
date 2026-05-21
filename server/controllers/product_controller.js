@@ -1,5 +1,24 @@
 import ProductModel from "../models/product_model.js";
 
+const createProductSearchQuery = (search) => {
+    const searchText = typeof search === "string" ? search.trim() : ""
+
+    if(!searchText){
+        return {}
+    }
+
+    const escapedSearch = searchText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const searchRegex = new RegExp(escapedSearch, "i")
+
+    return {
+        $or : [
+            { name : searchRegex },
+            { description : searchRegex },
+            { unit : searchRegex }
+        ]
+    }
+}
+
 export const createProductController = async(request,response)=>{
     try {
         const { 
@@ -66,11 +85,7 @@ export const getProductController = async(request,response)=>{
             limit = 10
         }
 
-        const query = search ? {
-            $text : {
-                $search : search
-            }
-        } : {}
+        const query = createProductSearchQuery(search)
 
         const skip = (page - 1) * limit
 
@@ -276,11 +291,7 @@ export const searchProduct = async(request,response)=>{
             limit  = 10
         }
 
-        const query = search ? {
-            $text : {
-                $search : search
-            }
-        } : {}
+        const query = createProductSearchQuery(search)
 
         const skip = ( page - 1) * limit
 

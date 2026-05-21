@@ -150,10 +150,6 @@ export async function paymentController(request,response){
                     },
                     unit_amount : pricewithDiscount(item.product.price,item.product.discount) * 100   
                },
-               adjustable_quantity : {
-                    enabled : false,
-                    minimum : 1
-               },
                quantity : item.quantity 
             }
         })

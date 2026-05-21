@@ -61,16 +61,18 @@ const CheckoutPage = () => {
   }
 
   const handleOnlinePayment = async()=>{
+    const loadingToast = toast.loading("Loading...")
     try {
         if(!cartItemsList.length){
+          toast.dismiss(loadingToast)
           toast.error("Your grocery cart is empty")
           return
         }
         if(!addressList[selectAddress]?._id){
+          toast.dismiss(loadingToast)
           toast.error("Please select a delivery address")
           return
         }
-        toast.loading("Loading...")
         const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY
         const stripePromise = await loadStripe(stripePublicKey)
        
@@ -86,8 +88,13 @@ const CheckoutPage = () => {
 
         const { data : responseData } = response
 
-        stripePromise.redirectToCheckout({ sessionId : responseData.id })
+        const result = await stripePromise.redirectToCheckout({ sessionId : responseData.id })
+        if(result.error){
+          toast.dismiss(loadingToast)
+          toast.error(result.error.message)
+        }
     } catch (error) {
+        toast.dismiss(loadingToast)
         AxiosToastError(error)
     }
   }
